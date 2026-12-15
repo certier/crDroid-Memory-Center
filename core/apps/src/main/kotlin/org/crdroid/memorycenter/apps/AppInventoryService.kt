@@ -36,7 +36,7 @@ class AppInventoryService(
             val isRunning = procs.isNotEmpty()
             val isBg =
                 isRunning && bestImportance != ProcessImportanceBucket.FOREGROUND &&
-                bestImportance != ProcessImportanceBucket.VISIBLE
+                    bestImportance != ProcessImportanceBucket.VISIBLE
             val (tier, reason) = AppSafetyClassifier.classify(info, signals)
 
             ManagedAppEntry(
@@ -76,18 +76,18 @@ class AppInventoryService(
         return entries.filter { app ->
             val matchesCat =
                 when (category) {
-                AppCategoryFilter.ALL -> true
-                AppCategoryFilter.RUNNING -> app.isRunning
-                AppCategoryFilter.BACKGROUND -> app.isBackgroundRunning
-                AppCategoryFilter.SLEEPING -> app.sleepState == SleepState.SLEEPING
-                AppCategoryFilter.DEEP_SLEEPING -> app.sleepState == SleepState.DEEP_SLEEPING
-                AppCategoryFilter.NEVER_SLEEPING -> app.sleepState == SleepState.NEVER_SLEEPING
-                AppCategoryFilter.SYSTEM -> app.isSystemApp
-                AppCategoryFilter.RECENTLY_ACTIVE -> app.lastUsedEpochMs >= recentCutoff
-            }
+                    AppCategoryFilter.ALL -> true
+                    AppCategoryFilter.RUNNING -> app.isRunning
+                    AppCategoryFilter.BACKGROUND -> app.isBackgroundRunning
+                    AppCategoryFilter.SLEEPING -> app.sleepState == SleepState.SLEEPING
+                    AppCategoryFilter.DEEP_SLEEPING -> app.sleepState == SleepState.DEEP_SLEEPING
+                    AppCategoryFilter.NEVER_SLEEPING -> app.sleepState == SleepState.NEVER_SLEEPING
+                    AppCategoryFilter.SYSTEM -> app.isSystemApp
+                    AppCategoryFilter.RECENTLY_ACTIVE -> app.lastUsedEpochMs >= recentCutoff
+                }
             val matchesQuery =
                 q.isEmpty() || app.label.lowercase().contains(q) ||
-                app.packageName.lowercase().contains(q)
+                    app.packageName.lowercase().contains(q)
             matchesCat && matchesQuery
         }
     }
