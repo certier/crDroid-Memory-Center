@@ -2,7 +2,7 @@ name: Build, Test, Patch-Check, and Package crDroid Memory Center
 
 on:
   push:
-    branches: [ main, android-16 ]
+    branches: [ main, android-16, "fix/**" ]
     tags: [ "v*" ]
   pull_request:
     branches: [ main, android-16 ]
