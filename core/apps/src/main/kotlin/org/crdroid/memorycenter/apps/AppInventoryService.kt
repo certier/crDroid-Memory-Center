@@ -12,7 +12,6 @@ import java.util.concurrent.TimeUnit
 class AppInventoryService(
     private val platformBridge: PlatformControlBridge,
 ) {
-
     fun buildInventory(
         snapshot: MemorySnapshot,
         sleepStates: Map<String, SleepState>,
@@ -22,7 +21,8 @@ class AppInventoryService(
         val signals = platformBridge.readLiveProtectionSignals()
         val installed = platformBridge.queryInstalledPackages(lookbackDays = 30)
 
-        val processesByPackage = HashMap<String, MutableList<org.crdroid.memorycenter.monitor.ProcessMemoryEntry>>()
+        val processesByPackage =
+            HashMap<String, MutableList<org.crdroid.memorycenter.monitor.ProcessMemoryEntry>>()
         snapshot.processes.forEach { proc ->
             proc.packageNames.forEach { pkg ->
                 processesByPackage.getOrPut(pkg) { mutableListOf() }.add(proc)
@@ -34,8 +34,9 @@ class AppInventoryService(
             val ramPssKb = procs.sumOf { it.totalPssKb }
             val bestImportance = procs.minByOrNull { it.importanceBucket.ordinal }?.importanceBucket
             val isRunning = procs.isNotEmpty()
-            val isBg = isRunning && bestImportance != ProcessImportanceBucket.FOREGROUND &&
-                bestImportance != ProcessImportanceBucket.VISIBLE
+            val isBg =
+                isRunning && bestImportance != ProcessImportanceBucket.FOREGROUND &&
+                    bestImportance != ProcessImportanceBucket.VISIBLE
             val (tier, reason) = AppSafetyClassifier.classify(info, signals)
 
             ManagedAppEntry(
@@ -73,19 +74,20 @@ class AppInventoryService(
         val recentCutoff = nowEpochMs - TimeUnit.HOURS.toMillis(24)
         val q = query.trim().lowercase()
         return entries.filter { app ->
-            val matchesCat = when (category) {
-                AppCategoryFilter.ALL -> true
-                AppCategoryFilter.RUNNING -> app.isRunning
-                AppCategoryFilter.BACKGROUND -> app.isBackgroundRunning
-                AppCategoryFilter.SLEEPING -> app.sleepState == SleepState.SLEEPING
-                AppCategoryFilter.DEEP_SLEEPING -> app.sleepState == SleepState.DEEP_SLEEPING
-                AppCategoryFilter.NEVER_SLEEPING -> app.sleepState == SleepState.NEVER_SLEEPING
-                AppCategoryFilter.SYSTEM -> app.isSystemApp
-                AppCategoryFilter.RECENTLY_ACTIVE -> app.lastUsedEpochMs >= recentCutoff
-            }
-            val matchesQuery = q.isEmpty() ||
-                app.label.lowercase().contains(q) ||
-                app.packageName.lowercase().contains(q)
+            val matchesCat =
+                when (category) {
+                    AppCategoryFilter.ALL -> true
+                    AppCategoryFilter.RUNNING -> app.isRunning
+                    AppCategoryFilter.BACKGROUND -> app.isBackgroundRunning
+                    AppCategoryFilter.SLEEPING -> app.sleepState == SleepState.SLEEPING
+                    AppCategoryFilter.DEEP_SLEEPING -> app.sleepState == SleepState.DEEP_SLEEPING
+                    AppCategoryFilter.NEVER_SLEEPING -> app.sleepState == SleepState.NEVER_SLEEPING
+                    AppCategoryFilter.SYSTEM -> app.isSystemApp
+                    AppCategoryFilter.RECENTLY_ACTIVE -> app.lastUsedEpochMs >= recentCutoff
+                }
+            val matchesQuery =
+                q.isEmpty() || app.label.lowercase().contains(q) ||
+                    app.packageName.lowercase().contains(q)
             matchesCat && matchesQuery
         }
     }

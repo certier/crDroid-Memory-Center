@@ -56,5 +56,6 @@ data class CleanerPreferences(
 
 interface CleanerStateStore {
     suspend fun load(): CleanerPreferences
+
     suspend fun save(prefs: CleanerPreferences)
 }

@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class FormattersTest {
-
     @Test
     fun `formats bytes and relative timestamps deterministically`() {
         assertThat(Formatters.formatBytes(2L * 1024L * 1024L * 1024L)).isEqualTo("2.00 GB")

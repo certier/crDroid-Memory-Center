@@ -52,13 +52,15 @@ data class ManagedAppEntry(
     val excludedFromCleaner: Boolean,
 ) {
     val canAutoClean: Boolean
-        get() = safetyTier == AppSafetyTier.USER_ELIGIBLE &&
-            !excludedFromCleaner &&
-            sleepState != SleepState.NEVER_SLEEPING &&
-            protectionReason == null
+        get() =
+            safetyTier == AppSafetyTier.USER_ELIGIBLE &&
+                !excludedFromCleaner &&
+                sleepState != SleepState.NEVER_SLEEPING &&
+                protectionReason == null
 
     val canAutoSleep: Boolean
-        get() = safetyTier == AppSafetyTier.USER_ELIGIBLE &&
-            sleepState != SleepState.NEVER_SLEEPING &&
-            protectionReason == null
+        get() =
+            safetyTier == AppSafetyTier.USER_ELIGIBLE &&
+                sleepState != SleepState.NEVER_SLEEPING &&
+                protectionReason == null
 }

@@ -1,36 +1,41 @@
-# crDroid Memory Center (`org.crdroid.memorycenter`)
+# crDroid Memory Center (org.crdroid.memorycenter)
 
-System-integrated Android 16 memory manager, real-time kernel RAM/zRAM/PSI monitor, Samsung Device Care-inspired Sleep & Deep Sleep engine, and Smart RAM Cleaner built specifically for the **Xiaomi Redmi 9T (`chime` / `lime` / `lemon`) running crDroid 12.14 (Android 16, SDK 36)**.
+System-integrated Android 16 memory manager, real-time kernel RAM/zRAM/PSI monitor, Sleep & Deep Sleep manager, and Smart RAM Cleaner for the **Xiaomi Redmi 9T family (chime / lime / lemon) on crDroid 12.14 (Android 16, SDK 36)**.
 
-## Strict Target Compatibility
+> **Build status:** the standalone app and full ROM integration are separate deliverables. CI must pass and a complete crDroid source build plus device testing are still required before this can be called a verified ROM release. The integration ZIP is not a flashable ROM.
 
-- **Supported Device**: Xiaomi Redmi 9T (`chime` build target; `lime` / `lemon` runtime SKU via `libinit`)
-- **Chipset**: Qualcomm Snapdragon 662 (SM6115, `ro.board.platform=bengal`), 4 GB LPDDR4X
-- **Supported OS / ROM**: crDroid 12.14 (`ro.crdroid.build.version=12.14`, Android 16 / SDK 36)
-- **Unsupported Systems**: Refuses to apply active management policies on MIUI, HyperOS, Samsung One UI, other custom ROMs, other devices, or other Android versions.
+## Strict target compatibility
+
+- **Supported device family:** Xiaomi Redmi 9T (chime; lime / lemon runtime variants where supported by the device tree)
+- **Chipset target:** Qualcomm Snapdragon 662 (SM6115 / bengal), 4 GB configuration
+- **Supported ROM target:** crDroid 12.14 / Android 16 (API 36)
+- **Unsupported:** MIUI, HyperOS, Samsung One UI, other devices, and other Android versions. Active management must remain gated outside the supported target.
 
 ## Modules
 
 | Module | Responsibility |
 | --- | --- |
-| `:app` | Material 3 / Material You UI, Dashboard, Cleaner, 8-category App Manager, Policies, Quick Settings tile, Boot/Wake receivers, WorkManager worker |
-| `:core:compatibility` | Strict ROM, SDK, SoC, and `chime`/`lime` variant verification gate |
-| `:core:monitor` | Non-overlapping `/proc/meminfo`, `/proc/pressure/memory` (PSI), `/sys/block/zram0/mm_stat`, `/proc/vmstat`, and PSS accounting |
-| `:core:system` | Privileged Android 16 platform service bridge (`UsageStatsManager`, `AppOpsManager`, `NetworkPolicyManager`, `ActivityManager`, `DeviceConfig`) |
-| `:core:apps` | 8-category application inventory and critical safety classifier (SystemUI, Launcher, Telephony, IME, Accessibility, VPN, Media, Games) |
-| `:core:sleep` | Persistent 3-state Sleep / Deep Sleep controller (App Standby Buckets + AppOps + NetworkPolicy + user-launch auto-wake; never disables packages) |
-| `:core:engine` | Verifiable 7-step Smart RAM Cleaner with measured before/after `MemAvailable` deltas and respawn suppression |
-| `:core:performance` | 5 adaptive profiles (`BALANCED`, `PERFORMANCE`, `GAMING`, `BATTERY`, `MANUAL`) + instant Emergency Disable rollback |
-| `:core:diagnostics` | Ring-buffer audit log and JSON diagnostic export |
-| `:system-stubs` | Compile-only AOSP hidden API stubs for Gradle/CI builds (bypassed by `platform_apis: true` in crDroid Soong builds) |
+| :app | Compose UI, dashboard, cleaner, app manager, policies, tile, receivers, worker |
+| :core:compatibility | ROM, SDK, SoC, and device compatibility gate |
+| :core:monitor | RAM, zRAM, PSI, vmstat, and PSS monitoring |
+| :core:system | Android platform service bridge |
+| :core:apps | App inventory and critical-app protection classifier |
+| :core:sleep | Sleep / Deep Sleep policy controller |
+| :core:engine | Smart Cleaner engine and before/after memory measurements |
+| :core:performance | Adaptive profiles and emergency disable |
+| :core:diagnostics | Audit log and diagnostic export |
+| :system-stubs | Compile-only hidden API stubs for Gradle/CI |
 
-## System Integration (`system-integration/`)
+## System integration
 
-- `Android.bp`: Soong privileged `system_ext` build rule (`certificate: "platform"`, `privileged: true`, `platform_apis: true`).
-- `permissions/privapp-permissions-org.crdroid.memorycenter.xml`: Least-privilege allowlist.
-- `sepolicy/private/`: Dedicated `memorycenter_app` domain for `/proc/meminfo`, `/proc/pressure/memory`, `/sys/block/zram0/*`, and system service calls.
-- `patches/`: Source patches for `packages/apps/crDroidSettings`, `frameworks/base`, `device/xiaomi/chime`, and `vendor/crdroid` (`16.0` branches).
+The system-integration/ directory contains the Soong module, privileged-permission allowlist, SELinux policy, and patches for crDroid Settings, frameworks/base, the chime device tree, and vendor/crDroid.
 
-## Quick Start
+A full-featured installation requires the app to be built into the ROM with the platform certificate, installed as a privileged system_ext app, and integrated with the matching permission allowlist and SELinux policy. Sideloading the debug APK is for limited inspection only and does not grant these privileges.
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/TESTING_AND_BASELINE.md](docs/TESTING_AND_BASELINE.md).
+## Build and validation
+
+- [Installation and full ROM build guide](docs/INSTALLATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Testing and baseline protocol](docs/TESTING_AND_BASELINE.md)
+
+The maintained fork is https://github.com/certier/crDroid-Memory-Center. Current CI status and device validation must be checked before using any artifact.

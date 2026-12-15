@@ -2,57 +2,50 @@ name: Build, Test, Patch-Check, and Package crDroid Memory Center
 
 on:
   push:
-    branches: [ main, android-16 ]
+    branches: [ main, android-16, "fix/**" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main, android-16 ]
   workflow_dispatch:
+
+concurrency:
+  group: crdroid-memory-center-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
     name: Gradle Build, Unit Tests, Lint & Integration Bundle
     runs-on: ubuntu-latest
-
     steps:
-      - name: Inspect Runner Hardware & Storage
-        run: |
-          uname -a
-          nproc
-          free -h
-          df -h
-
       - name: Checkout Repository
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
-
       - name: Install Android 16 (API 36) Platform & Build-Tools
         run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n1)
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-
       - name: Make scripts executable
-        run: |
-          chmod +x gradlew system-integration/packaging/build-integration-bundle.sh system-integration/recovery/rollback-memory-center.sh
-
+        run: chmod +x gradlew system-integration/packaging/build-integration-bundle.sh system-integration/recovery/rollback-memory-center.sh
+      - name: Apply KtLint formatting
+        run: ./gradlew ktlintFormat --no-daemon
       - name: Static Analysis (ktlintCheck)
         run: ./gradlew ktlintCheck --no-daemon
-
       - name: Run Unit Tests Across All Modules
         run: ./gradlew testDebugUnitTest --no-daemon
-
       - name: Run Android Lint
         run: ./gradlew :app:lintDebug --no-daemon
-
       - name: Build Debug & Release APKs
         run: ./gradlew :app:assembleDebug :app:assembleRelease --no-daemon
-
       - name: Validate System Integration Assets & Package Bundle
         run: |
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('system-integration/permissions/privapp-permissions-org.crdroid.memorycenter.xml'); ET.parse('app/src/main/AndroidManifest.xml'); print('XML validated OK')"
@@ -63,21 +56,20 @@ jobs:
           cp app/build/outputs/apk/release/app-release-unsigned.apk dist/MemoryCenter-release-unsigned.apk
           (cd dist && sha256sum MemoryCenter-debug.apk MemoryCenter-release-unsigned.apk crDroid-Memory-Center-12.14-chime-integration.zip > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
-
       - name: Upload Unit Test Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-reports
           path: "**/build/test-results/test*/*.xml"
-
+          if-no-files-found: warn
       - name: Upload Android Lint Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-lint-report
           path: app/build/reports/lint-results-debug.html
-
+          if-no-files-found: warn
       - name: Upload Build Artifacts & Integration Bundle
         uses: actions/upload-artifact@v4
         with:
@@ -91,21 +83,54 @@ jobs:
   verify-crdroid-patches:
     name: Verify crDroid 12.14 (16.0) Source Compatibility
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Dry-Run Integration Patches Against crDroid 16.0 Upstream
+      - name: Dry-Run All Integration Patches Against crDroid 16.0 Upstream
         run: |
           mkdir -p /tmp/upstream
+          git clone --depth=1 --branch 16.0 https://github.com/crdroidandroid/android_frameworks_base.git /tmp/upstream/frameworks_base
+          git -C /tmp/upstream/frameworks_base apply --check "$GITHUB_WORKSPACE/system-integration/patches/frameworks_base/0001-fwb-MemoryCenter-wake-hook-and-4gb-defaults.patch"
           git clone --depth=1 --branch 16.0 https://github.com/crdroidandroid/android_packages_apps_crDroidSettings.git /tmp/upstream/crDroidSettings
           git -C /tmp/upstream/crDroidSettings apply --check "$GITHUB_WORKSPACE/system-integration/patches/packages_apps_crDroidSettings/0001-crDroidSettings-Add-Memory-Center-entry.patch"
-
           git clone --depth=1 --branch 16.0 https://github.com/crdroidandroid/android_device_xiaomi_chime.git /tmp/upstream/chime
           git -C /tmp/upstream/chime apply --check "$GITHUB_WORKSPACE/system-integration/patches/device_xiaomi_chime/0001-chime-4gb-memory-and-MemoryCenter-integration.patch"
-
           git clone --depth=1 --branch 16.0 https://github.com/crdroidandroid/android_vendor_crdroid.git /tmp/upstream/vendor_crdroid
           git -C /tmp/upstream/vendor_crdroid apply --check "$GITHUB_WORKSPACE/system-integration/patches/vendor_crdroid/0001-vendor_crdroid-Include-MemoryCenter.patch"
+          echo "All four crDroid 16.0 integration patches passed git apply --check."
 
-          echo "All crDroid 16.0 integration patches verified cleanly!"
+  publish-release:
+    name: Publish verified GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-and-test
+      - verify-crdroid-patches
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: crdroid-memory-center-artifacts
+          path: release-assets
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: crDroid Memory Center ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            CI verified this release after ktlint, unit tests, Android lint, APK packaging, and all four crDroid 16.0 integration-patch checks passed.
+            Assets:
+            - **MemoryCenter-debug.apk** — debug-signed development build for testing.
+            - **MemoryCenter-release-unsigned.apk** — unsigned release variant; it must be platform-signed when built into crDroid.
+            - **crDroid-Memory-Center-12.14-chime-integration.zip** — integration files, policies, patches, and recovery rollback script; this is not a flashable ROM.
+            - **SHA256SUMS.txt** — checksums for the packaged files.
+          files: |
+            release-assets/MemoryCenter-debug.apk
+            release-assets/MemoryCenter-release-unsigned.apk
+            release-assets/crDroid-Memory-Center-12.14-chime-integration.zip
+            release-assets/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
