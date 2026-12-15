@@ -10,8 +10,7 @@ class AppSafetyClassifierTest {
         pkg: String,
         isSystem: Boolean = false,
         persistent: Boolean = false,
-    ) =
-        InstalledPackagePlatformInfo(
+    ) = InstalledPackagePlatformInfo(
         packageName = pkg,
         uid = 10200,
         label = pkg,
@@ -28,36 +27,36 @@ class AppSafetyClassifierTest {
 
     private val signals =
         LiveProtectionSignals(
-        foregroundPackage = "com.example.game",
-        defaultLauncherPackage = "com.android.launcher3",
-        activeInputMethodPackages = setOf("com.google.android.inputmethod.latin"),
-        activeAccessibilityPackages = setOf("com.example.talkback"),
-        activeVpnPackages = setOf("org.wireguard.android"),
-        activeMediaPackages = setOf("com.spotify.music"),
-        defaultDialerPackage = "com.android.dialer",
-        isCallActive = false,
-        thermalStatus = 0,
-    )
+            foregroundPackage = "com.example.game",
+            defaultLauncherPackage = "com.android.launcher3",
+            activeInputMethodPackages = setOf("com.google.android.inputmethod.latin"),
+            activeAccessibilityPackages = setOf("com.example.talkback"),
+            activeVpnPackages = setOf("org.wireguard.android"),
+            activeMediaPackages = setOf("com.spotify.music"),
+            defaultDialerPackage = "com.android.dialer",
+            isCallActive = false,
+            thermalStatus = 0,
+        )
 
     @Test
     fun `protects critical components, foreground game, IME, VPN, and active media`() {
         val critical =
             listOf(
-            "com.android.systemui" to true,
-            "com.example.game" to false,
-            "com.android.launcher3" to true,
-            "com.google.android.inputmethod.latin" to false,
-            "com.example.talkback" to false,
-            "org.wireguard.android" to false,
-            "com.spotify.music" to false,
-            "org.crdroid.memorycenter" to true,
-        )
+                "com.android.systemui" to true,
+                "com.example.game" to false,
+                "com.android.launcher3" to true,
+                "com.google.android.inputmethod.latin" to false,
+                "com.example.talkback" to false,
+                "org.wireguard.android" to false,
+                "com.spotify.music" to false,
+                "org.crdroid.memorycenter" to true,
+            )
         critical.forEach { (pkg, sys) ->
             val (tier, reason) =
                 AppSafetyClassifier.classify(
-                samplePkg(pkg, isSystem = sys),
-                signals,
-            )
+                    samplePkg(pkg, isSystem = sys),
+                    signals,
+                )
             assertThat(tier).isEqualTo(AppSafetyTier.PROTECTED_CRITICAL)
             assertThat(reason).isNotNull()
         }
@@ -67,16 +66,16 @@ class AppSafetyClassifierTest {
     fun `marks GMS as essential service and regular user apps as eligible`() {
         val (gmsTier, _) =
             AppSafetyClassifier.classify(
-            samplePkg("com.google.android.gms", isSystem = true),
-            signals,
-        )
+                samplePkg("com.google.android.gms", isSystem = true),
+                signals,
+            )
         assertThat(gmsTier).isEqualTo(AppSafetyTier.ESSENTIAL_SERVICE)
 
         val (userTier, reason) =
             AppSafetyClassifier.classify(
-            samplePkg("com.instagram.android"),
-            signals,
-        )
+                samplePkg("com.instagram.android"),
+                signals,
+            )
         assertThat(userTier).isEqualTo(AppSafetyTier.USER_ELIGIBLE)
         assertThat(reason).isNull()
     }
