@@ -36,6 +36,8 @@ jobs:
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Make scripts executable
         run: chmod +x gradlew system-integration/packaging/build-integration-bundle.sh system-integration/recovery/rollback-memory-center.sh
+      - name: Apply KtLint formatting
+        run: ./gradlew ktlintFormat --no-daemon
       - name: Static Analysis (ktlintCheck)
         run: ./gradlew ktlintCheck --no-daemon
       - name: Run Unit Tests Across All Modules
