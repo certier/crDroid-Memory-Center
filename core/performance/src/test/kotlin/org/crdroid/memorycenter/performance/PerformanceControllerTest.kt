@@ -22,7 +22,22 @@ class PerformanceControllerTest {
     }
 
     private val supported = CompatibilityEvaluator.evaluate(
-        DeviceBuildSnapshot("lime", "lime", "chime", "chime", "chime", "fp", "16", 36, "1", "2026-11-01", "12.14", "16.0", "bengal", 3_900_000_000L),
+        DeviceBuildSnapshot(
+            productDevice = "lime",
+            vendorDevice = "lime",
+            buildProduct = "chime",
+            crdroidDevice = "chime",
+            lineageDevice = "chime",
+            buildFingerprint = "fp",
+            versionRelease = "16",
+            sdkInt = 36,
+            versionIncremental = "1",
+            securityPatch = "2026-11-01",
+            crdroidBuildVersion = "12.14",
+            crdroidVersion = "16.0",
+            boardPlatform = "bengal",
+            totalRamBytes = 3_900_000_000L,
+        ),
     )
 
     @Test
