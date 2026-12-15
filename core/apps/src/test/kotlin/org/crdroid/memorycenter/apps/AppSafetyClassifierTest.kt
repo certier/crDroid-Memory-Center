@@ -50,7 +50,10 @@ class AppSafetyClassifierTest {
             "org.crdroid.memorycenter" to true,
         )
         critical.forEach { (pkg, sys) ->
-            val (tier, reason) = AppSafetyClassifier.classify(samplePkg(pkg, isSystem = sys), signals)
+            val (tier, reason) = AppSafetyClassifier.classify(
+                samplePkg(pkg, isSystem = sys),
+                signals,
+            )
             assertThat(tier).isEqualTo(AppSafetyTier.PROTECTED_CRITICAL)
             assertThat(reason).isNotNull()
         }
@@ -58,11 +61,16 @@ class AppSafetyClassifierTest {
 
     @Test
     fun `marks GMS as essential service and regular user apps as eligible`() {
-        val (gmsTier, _) =
-            AppSafetyClassifier.classify(samplePkg("com.google.android.gms", isSystem = true), signals)
+        val (gmsTier, _) = AppSafetyClassifier.classify(
+            samplePkg("com.google.android.gms", isSystem = true),
+            signals,
+        )
         assertThat(gmsTier).isEqualTo(AppSafetyTier.ESSENTIAL_SERVICE)
 
-        val (userTier, reason) = AppSafetyClassifier.classify(samplePkg("com.instagram.android"), signals)
+        val (userTier, reason) = AppSafetyClassifier.classify(
+            samplePkg("com.instagram.android"),
+            signals,
+        )
         assertThat(userTier).isEqualTo(AppSafetyTier.USER_ELIGIBLE)
         assertThat(reason).isNull()
     }
