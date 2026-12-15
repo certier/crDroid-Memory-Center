@@ -138,7 +138,8 @@ class SmartCleanerEngine(
             component = "MemoryEngine",
             action = "cleanMemory",
             message = "Mode=$mode targets=${outcomes.size} gained=${gainBytes / 1024}KB",
-            metadata = mapOf(
+            metadata =
+                mapOf(
                 "pressureBefore" to before.pressureLevel.name,
                 "pressureAfter" to after.pressureLevel.name,
             ),
@@ -177,10 +178,11 @@ class SmartCleanerEngine(
     ): AppCleanupOutcome {
         return when (mode) {
             CleanupMode.GENTLE -> {
-                val res = bridge.setStandbyBucket(
-                    app.packageName,
-                    UsageStatsManager.STANDBY_BUCKET_RARE,
-                )
+                val res =
+                    bridge.setStandbyBucket(
+                        app.packageName,
+                        UsageStatsManager.STANDBY_BUCKET_RARE,
+                    )
                 val bgKill = bridge.killBackgroundProcesses(app.packageName)
                 val ok = bgKill is PlatformActionResult.Success || res is PlatformActionResult.Success
                 AppCleanupOutcome(
