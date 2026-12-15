@@ -10,42 +10,42 @@ import org.crdroid.memorycenter.system.LiveProtectionSignals
 object AppSafetyClassifier {
     private val CRITICAL_SYSTEM_PACKAGES =
         setOf(
-        "android",
-        "com.android.systemui",
-        "com.android.settings",
-        "com.android.phone",
-        "com.android.server.telecom",
-        "com.android.providers.telephony",
-        "com.android.providers.settings",
-        "com.android.providers.contacts",
-        "com.android.providers.media",
-        "com.android.providers.downloads",
-        "com.android.bluetooth",
-        "com.android.nfc",
-        "com.android.se",
-        "com.android.networkstack",
-        "com.android.permissioncontroller",
-        "com.android.packageinstaller",
-        "com.android.deskclock",
-        "com.google.android.deskclock",
-        "org.crdroid.memorycenter",
-    )
+            "android",
+            "com.android.systemui",
+            "com.android.settings",
+            "com.android.phone",
+            "com.android.server.telecom",
+            "com.android.providers.telephony",
+            "com.android.providers.settings",
+            "com.android.providers.contacts",
+            "com.android.providers.media",
+            "com.android.providers.downloads",
+            "com.android.bluetooth",
+            "com.android.nfc",
+            "com.android.se",
+            "com.android.networkstack",
+            "com.android.permissioncontroller",
+            "com.android.packageinstaller",
+            "com.android.deskclock",
+            "com.google.android.deskclock",
+            "org.crdroid.memorycenter",
+        )
 
     private val ESSENTIAL_GMS_AND_SYSTEM =
         setOf(
-        "com.google.android.gms",
-        "com.google.android.gsf",
-        "com.android.vending",
-        "com.qualcomm.qti.telephonyservice",
-        "org.lineageos.settings",
-    )
+            "com.google.android.gms",
+            "com.google.android.gsf",
+            "com.android.vending",
+            "com.qualcomm.qti.telephonyservice",
+            "org.lineageos.settings",
+        )
 
     private val CRITICAL_PREFIXES =
         listOf(
-        "com.android.internal.",
-        "com.qualcomm.qti.ims",
-        "com.qti.service.",
-    )
+            "com.android.internal.",
+            "com.qualcomm.qti.ims",
+            "com.qti.service.",
+        )
 
     fun classify(
         pkg: InstalledPackagePlatformInfo,
