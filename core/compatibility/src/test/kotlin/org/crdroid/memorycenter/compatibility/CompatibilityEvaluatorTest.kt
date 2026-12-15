@@ -4,8 +4,8 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class CompatibilityEvaluatorTest {
-
-    private fun validRedmi9tSnapshot() = DeviceBuildSnapshot(
+    private fun validRedmi9tSnapshot() =
+        DeviceBuildSnapshot(
         productDevice = "lime",
         vendorDevice = "lime",
         buildProduct = "chime",
@@ -32,55 +32,60 @@ class CompatibilityEvaluatorTest {
 
     @Test
     fun `accepts Redmi 9T NFC lemon variant on chime crDroid 12_14`() {
-        val report = CompatibilityEvaluator.evaluate(
-            validRedmi9tSnapshot().copy(productDevice = "lemon", vendorDevice = "lemon", hardwareSku = "lemon"),
-        )
+        val report =
+            CompatibilityEvaluator.evaluate(
+                validRedmi9tSnapshot().copy(productDevice = "lemon", vendorDevice = "lemon", hardwareSku = "lemon"),
+            )
         assertThat(report.isSupported).isTrue()
     }
 
     @Test
     fun `rejects MIUI or HyperOS devices`() {
-        val report = CompatibilityEvaluator.evaluate(
-            validRedmi9tSnapshot().copy(miuiVersionName = "V14.0.5.0.SJQMIXM", crdroidBuildVersion = ""),
-        )
+        val report =
+            CompatibilityEvaluator.evaluate(
+                validRedmi9tSnapshot().copy(miuiVersionName = "V14.0.5.0.SJQMIXM", crdroidBuildVersion = ""),
+            )
         assertThat(report.isSupported).isFalse()
         assertThat(report.blockingFailures.map { it.id }).containsAtLeast("foreign_rom", "crdroid_12_14")
     }
 
     @Test
     fun `rejects Samsung One UI device`() {
-        val report = CompatibilityEvaluator.evaluate(
-            validRedmi9tSnapshot().copy(
-                productDevice = "a04s",
-                vendorDevice = "a04s",
-                buildProduct = "a04s",
-                crdroidDevice = "",
-                lineageDevice = "",
-                versionRelease = "14",
-                sdkInt = 34,
-                crdroidBuildVersion = "",
-                boardPlatform = "exynos850",
-                oneUiVersion = "60100",
-            ),
-        )
+        val report =
+            CompatibilityEvaluator.evaluate(
+                validRedmi9tSnapshot().copy(
+                    productDevice = "a04s",
+                    vendorDevice = "a04s",
+                    buildProduct = "a04s",
+                    crdroidDevice = "",
+                    lineageDevice = "",
+                    versionRelease = "14",
+                    sdkInt = 34,
+                    crdroidBuildVersion = "",
+                    boardPlatform = "exynos850",
+                    oneUiVersion = "60100",
+                ),
+            )
         assertThat(report.isSupported).isFalse()
         assertThat(report.blockingFailures).hasSize(6)
     }
 
     @Test
     fun `rejects older crDroid 12_13 or wrong Android SDK`() {
-        val report = CompatibilityEvaluator.evaluate(
-            validRedmi9tSnapshot().copy(crdroidBuildVersion = "12.13", sdkInt = 35, versionRelease = "15"),
-        )
+        val report =
+            CompatibilityEvaluator.evaluate(
+                validRedmi9tSnapshot().copy(crdroidBuildVersion = "12.13", sdkInt = 35, versionRelease = "15"),
+            )
         assertThat(report.isSupported).isFalse()
         assertThat(report.blockingFailures.map { it.id }).containsExactly("android_16", "crdroid_12_14")
     }
 
     @Test
     fun `rejects non-Redmi-9T sibling or other device`() {
-        val report = CompatibilityEvaluator.evaluate(
-            validRedmi9tSnapshot().copy(productDevice = "citrus", vendorDevice = "citrus"),
-        )
+        val report =
+            CompatibilityEvaluator.evaluate(
+                validRedmi9tSnapshot().copy(productDevice = "citrus", vendorDevice = "citrus"),
+            )
         assertThat(report.isSupported).isFalse()
         assertThat(report.blockingFailures.map { it.id }).containsExactly("device_codename")
     }
