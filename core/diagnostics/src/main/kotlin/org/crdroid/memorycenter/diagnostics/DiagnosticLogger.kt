@@ -42,10 +42,10 @@ class DiagnosticLogger(
 
     private val json =
         Json {
-        prettyPrint = true
-        encodeDefaults = true
+            prettyPrint = true
+            encodeDefaults = true
     }
-
+        }
     fun log(
         level: DiagnosticLevel,
         component: String,
@@ -56,14 +56,14 @@ class DiagnosticLogger(
     ) {
         val event =
             DiagnosticEvent(
-            timestampEpochMs = timestampEpochMs,
-            level = level,
-            component = component,
-            action = action,
-            message = message,
-            metadata = metadata,
+                timestampEpochMs = timestampEpochMs,
+                level = level,
+                component = component,
+                action = action,
+                message = message,
+                metadata = metadata,
         )
-        synchronized(lock) {
+            )
             if (buffer.size >= maxEntries) {
                 buffer.removeFirst()
             }
@@ -112,11 +112,11 @@ class DiagnosticLogger(
     fun exportJson(deviceSummary: Map<String, String> = emptyMap()): String {
         val payload =
             DiagnosticExport(
-            generatedAtIso = Instant.now().toString(),
-            deviceSummary = deviceSummary,
-            events = _events.value,
+                generatedAtIso = Instant.now().toString(),
+                deviceSummary = deviceSummary,
+                events = _events.value,
         )
-        return json.encodeToString(payload)
+            )
     }
 }
 
