@@ -1,26 +1,30 @@
-# Testing & Baseline Validation Protocol (Redmi 9T 4 GB `chime`)
+# Testing & Baseline Validation Protocol (Redmi 9T 4 GB chime)
 
-## 1. Automated CI Verification (Verified in GitHub Actions)
+## 1. Automated CI status
 
-- `./gradlew testDebugUnitTest`:
-  - `:core:compatibility`: Verifies `chime`/`lime`/`lemon` crDroid 12.14 Android 16 (SDK 36) acceptance and MIUI/HyperOS/One UI/wrong-SDK rejection.
-  - `:core:monitor`: Verifies `/proc/meminfo`, `/proc/pressure/memory` PSI, `/sys/block/zram0/mm_stat`, `/proc/swaps`, and `/proc/vmstat` non-overlapping accounting.
-  - `:core:apps`: Verifies protection of SystemUI, Launcher, Telephony, IME, Accessibility, VPN, active media, and foreground games.
-  - `:core:sleep`: Verifies Deep Sleep policy application, ROM compatibility gating, and automatic wake-up when user opens a deep-slept app.
-  - `:core:engine`: Verifies Smart Cleaner real `MemAvailable` delta calculation and auto-respawn suppression.
-  - `:core:performance`: Verifies 5 profiles and Emergency Disable stock restore.
-- `./gradlew ktlintCheck lintDebug`
-- `./gradlew :app:assembleDebug :app:assembleRelease`
+**Status: not yet verified as passing.** The last recorded fork workflow run (commit ba301032949417a96f02835de43ebbe2edde0fa8) failed at ktlintCheck in AppSafetyClassifierTest.kt. Unit tests, Android lint, APK assembly, and packaging were skipped in that run. The formatting violation has been corrected in the current branch; a new successful run is still required before claiming CI is green.
 
-## 2. On-Device Baseline & A/B Validation Checklist (Requires Connected Redmi 9T)
+The CI workflow is intended to run:
+- ./gradlew ktlintCheck
+- ./gradlew testDebugUnitTest
+- ./gradlew :app:lintDebug
+- ./gradlew :app:assembleDebug :app:assembleRelease
+- XML and shell syntax checks, integration bundle packaging, and patch dry-runs against the crDroid 16.0 source branches.
 
-Because no physical Redmi 9T (`chime`) was connected during CI build creation, run the following before and after installing the ROM integration:
+A green patch dry-run means only that the patch applies to the checked-out source revision. It does not prove the Android framework, Soong module, SELinux policy, or complete ROM compiles.
 
-1. Capture clean-boot baseline (5 min post-boot, idle):
+## 2. On-device baseline and A/B validation (not yet completed)
+
+No device validation result is recorded here. Run the following on a test device before treating this ROM integration as production-ready:
+
+1. Capture a clean-boot baseline after five minutes idle:
    ```bash
    adb shell dumpsys meminfo --oom
    adb shell cat /proc/meminfo /proc/pressure/memory /sys/block/zram0/mm_stat
    ```
-2. Measure cold/warm launch latency and background app retention across 6-app switching.
-3. Verify Google Play Services, messaging notifications, phone calls, accessibility, and VPN remain uninterrupted.
-4. Run 20-minute gaming session under `GAMING` profile and compare thermal status (`dumpsys thermalservice`) and LMKD kill counts (`logcat -d -s lowmemorykiller`).
+2. Measure cold/warm launch latency and background app retention while switching between six apps.
+3. Verify Play Services, messaging notifications, phone calls, accessibility services, and VPN connectivity remain uninterrupted.
+4. Run a 20-minute gaming session and compare thermal status (dumpsys thermalservice) and LMKD events (logcat -d -s lowmemorykiller).
+5. Compare PSI, MemAvailable, swap activity, app relaunches, and battery impact with Memory Center disabled and enabled.
+
+Do not interpret a lower displayed RAM-used percentage as success by itself. Preserve filesystem cache and judge memory pressure using MemAvailable, PSI, swap activity, responsiveness, and app retention.
