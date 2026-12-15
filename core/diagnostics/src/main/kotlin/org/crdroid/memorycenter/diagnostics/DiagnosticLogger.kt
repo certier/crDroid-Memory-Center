@@ -40,7 +40,8 @@ class DiagnosticLogger(
     private val _events = MutableStateFlow<List<DiagnosticEvent>>(emptyList())
     val events: StateFlow<List<DiagnosticEvent>> = _events.asStateFlow()
 
-    private val json = Json {
+    private val json =
+        Json {
         prettyPrint = true
         encodeDefaults = true
     }
@@ -53,7 +54,8 @@ class DiagnosticLogger(
         metadata: Map<String, String> = emptyMap(),
         timestampEpochMs: Long = System.currentTimeMillis(),
     ) {
-        val event = DiagnosticEvent(
+        val event =
+            DiagnosticEvent(
             timestampEpochMs = timestampEpochMs,
             level = level,
             component = component,
@@ -71,17 +73,33 @@ class DiagnosticLogger(
         sink?.invoke(event)
     }
 
-    fun info(component: String, action: String, message: String, metadata: Map<String, String> = emptyMap()) =
-        log(DiagnosticLevel.INFO, component, action, message, metadata)
+    fun info(
+        component: String,
+        action: String,
+        message: String,
+        metadata: Map<String, String> = emptyMap(),
+    ) = log(DiagnosticLevel.INFO, component, action, message, metadata)
 
-    fun warn(component: String, action: String, message: String, metadata: Map<String, String> = emptyMap()) =
-        log(DiagnosticLevel.WARN, component, action, message, metadata)
+    fun warn(
+        component: String,
+        action: String,
+        message: String,
+        metadata: Map<String, String> = emptyMap(),
+    ) = log(DiagnosticLevel.WARN, component, action, message, metadata)
 
-    fun error(component: String, action: String, message: String, metadata: Map<String, String> = emptyMap()) =
-        log(DiagnosticLevel.ERROR, component, action, message, metadata)
+    fun error(
+        component: String,
+        action: String,
+        message: String,
+        metadata: Map<String, String> = emptyMap(),
+    ) = log(DiagnosticLevel.ERROR, component, action, message, metadata)
 
-    fun audit(component: String, action: String, message: String, metadata: Map<String, String> = emptyMap()) =
-        log(DiagnosticLevel.AUDIT, component, action, message, metadata)
+    fun audit(
+        component: String,
+        action: String,
+        message: String,
+        metadata: Map<String, String> = emptyMap(),
+    ) = log(DiagnosticLevel.AUDIT, component, action, message, metadata)
 
     fun clear() {
         synchronized(lock) {
@@ -92,7 +110,8 @@ class DiagnosticLogger(
 
     /** Exports the current diagnostic log and optional header properties as JSON. */
     fun exportJson(deviceSummary: Map<String, String> = emptyMap()): String {
-        val payload = DiagnosticExport(
+        val payload =
+            DiagnosticExport(
             generatedAtIso = Instant.now().toString(),
             deviceSummary = deviceSummary,
             events = _events.value,
