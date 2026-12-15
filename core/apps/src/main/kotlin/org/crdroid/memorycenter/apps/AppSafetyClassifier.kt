@@ -8,7 +8,8 @@ import org.crdroid.memorycenter.system.LiveProtectionSignals
  * active media/calls/navigation, IMEs, accessibility, launchers, and VPNs are never disrupted.
  */
 object AppSafetyClassifier {
-    private val CRITICAL_SYSTEM_PACKAGES = setOf(
+    private val CRITICAL_SYSTEM_PACKAGES =
+        setOf(
         "android",
         "com.android.systemui",
         "com.android.settings",
@@ -30,7 +31,8 @@ object AppSafetyClassifier {
         "org.crdroid.memorycenter",
     )
 
-    private val ESSENTIAL_GMS_AND_SYSTEM = setOf(
+    private val ESSENTIAL_GMS_AND_SYSTEM =
+        setOf(
         "com.google.android.gms",
         "com.google.android.gsf",
         "com.android.vending",
@@ -38,7 +40,8 @@ object AppSafetyClassifier {
         "org.lineageos.settings",
     )
 
-    private val CRITICAL_PREFIXES = listOf(
+    private val CRITICAL_PREFIXES =
+        listOf(
         "com.android.internal.",
         "com.qualcomm.qti.ims",
         "com.qti.service.",
