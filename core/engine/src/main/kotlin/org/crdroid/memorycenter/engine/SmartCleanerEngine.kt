@@ -27,7 +27,6 @@ class SmartCleanerEngine(
     private val logger: DiagnosticLogger,
     private val settleDelayMs: Long = 450L,
 ) {
-
     suspend fun cleanMemory(
         inventory: List<ManagedAppEntry>,
         compatibility: CompatibilityReport,
@@ -58,7 +57,8 @@ class SmartCleanerEngine(
         val prefs = stateStore.load()
         val skippedRespawn = mutableListOf<String>()
 
-        val candidates = inventory.filter { app ->
+        val candidates =
+            inventory.filter { app ->
             if (!app.isBackgroundRunning) return@filter false
             if (userApprovedPackages != null && app.packageName !in userApprovedPackages) return@filter false
             if (!app.canAutoClean) return@filter false
@@ -83,10 +83,11 @@ class SmartCleanerEngine(
         }
 
         val after = snapshotSource.captureSnapshot(includeProcesses = true)
-        val stillRunningBg = after.processes
-            .filter { it.importanceBucket.name != "FOREGROUND" }
-            .flatMap { it.packageNames }
-            .toSet()
+        val stillRunningBg =
+            after.processes
+                .filter { it.importanceBucket.name != "FOREGROUND" }
+                .flatMap { it.packageNames }
+                .toSet()
 
         val updatedStrikes = prefs.restartSuppressionCounts.toMutableMap()
         outcomes.filter { it.stopped }.forEach { item ->
@@ -98,7 +99,8 @@ class SmartCleanerEngine(
         }
 
         val gainBytes = (after.memInfo.memAvailableBytes - before.memInfo.memAvailableBytes).coerceAtLeast(0L)
-        val explanation = buildExplanation(
+        val explanation =
+            buildExplanation(
             beforeAvail = before.memInfo.memAvailableBytes,
             afterAvail = after.memInfo.memAvailableBytes,
             gainBytes = gainBytes,
@@ -107,7 +109,8 @@ class SmartCleanerEngine(
             pressure = before.pressureLevel,
         )
 
-        val result = CleanupResult(
+        val result =
+            CleanupResult(
             timestampEpochMs = now,
             mode = mode,
             executed = true,
@@ -162,7 +165,10 @@ class SmartCleanerEngine(
         return result
     }
 
-    private fun executeAppReclaim(app: ManagedAppEntry, mode: CleanupMode): AppCleanupOutcome {
+    private fun executeAppReclaim(
+        app: ManagedAppEntry,
+        mode: CleanupMode,
+    ): AppCleanupOutcome {
         return when (mode) {
             CleanupMode.GENTLE -> {
                 val res = bridge.setStandbyBucket(app.packageName, UsageStatsManager.STANDBY_BUCKET_RARE)
@@ -231,15 +237,19 @@ class SmartCleanerEngine(
         val afterMb = afterAvail / (1024L * 1024L)
         val gainMb = gainBytes / (1024L * 1024L)
         if (outcomes.isEmpty()) {
-            return "Memory pressure is $pressure ($beforeMb MB available). No eligible background apps needed stopping; active services and filesystem caches were preserved."
+            return "Memory pressure is $pressure ($beforeMb MB available). " +
+                "No eligible background apps needed stopping; active services and filesystem caches were preserved."
         }
         val stoppedCount = outcomes.count { it.stopped }
-        val respawnNote = if (skippedRespawn.isNotEmpty()) {
+        val respawnNote =
+            if (skippedRespawn.isNotEmpty()) {
             " Skipped ${skippedRespawn.size} auto-restarting app(s) to avoid futile restart churn."
         } else {
             ""
         }
-        return "Processed $stoppedCount/${outcomes.size} eligible background app(s). Measured MemAvailable changed from $beforeMb MB to $afterMb MB (+$gainMb MB reclaimed; shared pages and kernel page cache remain intact).$respawnNote"
+        return "Processed $stoppedCount/${outcomes.size} eligible background app(s). " +
+            "Measured MemAvailable changed from $beforeMb MB to $afterMb MB " +
+            "(+$gainMb MB reclaimed; shared pages and kernel page cache remain intact).$respawnNote"
     }
 
     companion object {
