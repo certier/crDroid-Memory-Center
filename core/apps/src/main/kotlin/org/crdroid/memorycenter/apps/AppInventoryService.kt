@@ -12,7 +12,6 @@ import java.util.concurrent.TimeUnit
 class AppInventoryService(
     private val platformBridge: PlatformControlBridge,
 ) {
-
     fun buildInventory(
         snapshot: MemorySnapshot,
         sleepStates: Map<String, SleepState>,
@@ -22,7 +21,8 @@ class AppInventoryService(
         val signals = platformBridge.readLiveProtectionSignals()
         val installed = platformBridge.queryInstalledPackages(lookbackDays = 30)
 
-        val processesByPackage = HashMap<String, MutableList<org.crdroid.memorycenter.monitor.ProcessMemoryEntry>>()
+        val processesByPackage =
+            HashMap<String, MutableList<org.crdroid.memorycenter.monitor.ProcessMemoryEntry>>()
         snapshot.processes.forEach { proc ->
             proc.packageNames.forEach { pkg ->
                 processesByPackage.getOrPut(pkg) { mutableListOf() }.add(proc)
