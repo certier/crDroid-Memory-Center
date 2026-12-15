@@ -38,7 +38,8 @@ class PerformanceController(
                 useFreezer = true,
                 freezeDebounceMs = 60_000L,
                 maxCachedProcesses = 16,
-                useCompaction = false, // Avoid compaction CPU spikes during active frame pacing
+                // Avoid compaction CPU spikes during active frame pacing.
+                useCompaction = false,
             )
             PerformanceProfile.BATTERY -> TuningParameters(
                 useFreezer = true,
@@ -109,7 +110,8 @@ class PerformanceController(
                         profile = profile,
                         emergencyDisabled = false,
                         manualParameters = chosenManual,
-                        lastAppliedSummary = "Profile saved locally; WRITE_DEVICE_CONFIG not granted (${res.missingPermission}).",
+                        lastAppliedSummary =
+                            "Profile saved locally; WRITE_DEVICE_CONFIG not granted (${res.missingPermission}).",
                     )
                     store.save(saved)
                     return PlatformActionResult.PermissionDenied(res.missingPermission, res.detail)
@@ -120,7 +122,9 @@ class PerformanceController(
         }
 
         val summary = if (warnings.isEmpty()) {
-            "Applied $profile (freezer=${params.useFreezer}, debounce=${params.freezeDebounceMs / 1000}s, maxCached=${params.maxCachedProcesses}, compact=${params.useCompaction})."
+            "Applied $profile (freezer=${params.useFreezer}, " +
+                "debounce=${params.freezeDebounceMs / 1000}s, " +
+                "maxCached=${params.maxCachedProcesses}, compact=${params.useCompaction})."
         } else {
             "Applied $profile with warnings: ${warnings.joinToString()}"
         }
