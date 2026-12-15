@@ -34,7 +34,8 @@ class AppInventoryService(
             val ramPssKb = procs.sumOf { it.totalPssKb }
             val bestImportance = procs.minByOrNull { it.importanceBucket.ordinal }?.importanceBucket
             val isRunning = procs.isNotEmpty()
-            val isBg = isRunning && bestImportance != ProcessImportanceBucket.FOREGROUND &&
+            val isBg =
+                isRunning && bestImportance != ProcessImportanceBucket.FOREGROUND &&
                 bestImportance != ProcessImportanceBucket.VISIBLE
             val (tier, reason) = AppSafetyClassifier.classify(info, signals)
 
@@ -73,7 +74,8 @@ class AppInventoryService(
         val recentCutoff = nowEpochMs - TimeUnit.HOURS.toMillis(24)
         val q = query.trim().lowercase()
         return entries.filter { app ->
-            val matchesCat = when (category) {
+            val matchesCat =
+                when (category) {
                 AppCategoryFilter.ALL -> true
                 AppCategoryFilter.RUNNING -> app.isRunning
                 AppCategoryFilter.BACKGROUND -> app.isBackgroundRunning
@@ -83,8 +85,8 @@ class AppInventoryService(
                 AppCategoryFilter.SYSTEM -> app.isSystemApp
                 AppCategoryFilter.RECENTLY_ACTIVE -> app.lastUsedEpochMs >= recentCutoff
             }
-            val matchesQuery = q.isEmpty() ||
-                app.label.lowercase().contains(q) ||
+            val matchesQuery =
+                q.isEmpty() || app.label.lowercase().contains(q) ||
                 app.packageName.lowercase().contains(q)
             matchesCat && matchesQuery
         }
