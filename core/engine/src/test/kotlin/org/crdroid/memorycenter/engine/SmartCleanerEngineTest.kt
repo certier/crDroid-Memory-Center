@@ -41,7 +41,8 @@ class SmartCleanerEngineTest {
         val totalBytes = 3800L * 1024L * 1024L
         return MemorySnapshot(
             timestampEpochMs = 1_000L,
-            memInfo = MemInfo(
+            memInfo =
+                MemInfo(
                 totalBytes,
                 100L,
                 availBytes,
@@ -184,13 +185,11 @@ class SmartCleanerEngineTest {
                             0,
                         )
 
-                    override fun queryInstalledPackages(
-                        lookbackDays: Int,
-                    ) = emptyList<InstalledPackagePlatformInfo>()
+                    override fun queryInstalledPackages(lookbackDays: Int) =
+                        emptyList<InstalledPackagePlatformInfo>()
 
-                    override fun queryRecentlyResumedPackages(
-                        sinceEpochMs: Long,
-                    ) = emptySet<String>()
+                    override fun queryRecentlyResumedPackages(sinceEpochMs: Long) =
+                        emptySet<String>()
 
                     override fun setStandbyBucket(
                         packageName: String,
@@ -215,9 +214,8 @@ class SmartCleanerEngineTest {
                         return PlatformActionResult.Success(Unit)
                     }
 
-                    override fun forceStopPackage(
-                        packageName: String,
-                    ) = PlatformActionResult.Success(Unit)
+                    override fun forceStopPackage(packageName: String) =
+                        PlatformActionResult.Success(Unit)
 
                     override fun getDeviceConfig(
                         namespace: String,
@@ -247,7 +245,8 @@ class SmartCleanerEngineTest {
                 )
             val engine = SmartCleanerEngine(source, bridge, store, DiagnosticLogger(), settleDelayMs = 0L)
 
-            val inventory = listOf(
+            val inventory =
+                listOf(
                 appEntry(
                     packageName = "com.example.heavy",
                     label = "Heavy",
