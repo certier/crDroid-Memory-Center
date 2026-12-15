@@ -50,7 +50,6 @@ data class CompatibilityReport(
  * (`ro.crdroid.device` / `ro.lineage.device` / `ro.build.product`) remains `chime`.
  */
 object CompatibilityEvaluator {
-
     const val REQUIRED_SDK = 36
     const val REQUIRED_RELEASE = "16"
     const val REQUIRED_CRDROID_BUILD = "12.14"
@@ -62,25 +61,27 @@ object CompatibilityEvaluator {
     private const val MAX_4GB_MEM_BYTES = 4_831_838_208L // 4.5 GiB ceiling for 4 GB LPDDR4X
 
     fun evaluate(snapshot: DeviceBuildSnapshot): CompatibilityReport {
-        val checks = buildList {
-            add(evaluateForeignRomCheck(snapshot))
-            add(evaluateAndroidVersionCheck(snapshot))
-            add(evaluateCrdroidVersionCheck(snapshot))
-            add(evaluateRomTargetCheck(snapshot))
-            add(evaluateDeviceCodenameCheck(snapshot))
-            add(evaluatePlatformCheck(snapshot))
-            add(evaluateRamTierCheck(snapshot))
-        }
+        val checks =
+            buildList {
+                add(evaluateForeignRomCheck(snapshot))
+                add(evaluateAndroidVersionCheck(snapshot))
+                add(evaluateCrdroidVersionCheck(snapshot))
+                add(evaluateRomTargetCheck(snapshot))
+                add(evaluateDeviceCodenameCheck(snapshot))
+                add(evaluatePlatformCheck(snapshot))
+                add(evaluateRamTierCheck(snapshot))
+            }
 
         val failures = checks.filter { !it.passed && it.blocking }
         val isSupported = failures.isEmpty()
-        val summary = if (isSupported) {
-            "Verified Redmi 9T (${snapshot.productDevice.ifBlank { REQUIRED_ROM_TARGET }}) " +
-                "on crDroid ${snapshot.crdroidBuildVersion} (Android ${snapshot.versionRelease})."
-        } else {
-            "Unsupported environment: ${failures.joinToString("; ") { "${it.label}=${it.actual}" }}. " +
-                "All active memory policies are disabled."
-        }
+        val summary =
+            if (isSupported) {
+                "Verified Redmi 9T (${snapshot.productDevice.ifBlank { REQUIRED_ROM_TARGET }}) " +
+                    "on crDroid ${snapshot.crdroidBuildVersion} (Android ${snapshot.versionRelease})."
+            } else {
+                "Unsupported environment: ${failures.joinToString("; ") { "${it.label}=${it.actual}" }}. " +
+                    "All active memory policies are disabled."
+            }
 
         return CompatibilityReport(
             isSupported = isSupported,
@@ -91,10 +92,11 @@ object CompatibilityEvaluator {
     }
 
     private fun evaluateForeignRomCheck(snapshot: DeviceBuildSnapshot): CompatibilityCheck {
-        val detected = buildList {
-            if (snapshot.miuiVersionName.isNotBlank()) add("MIUI/HyperOS(${snapshot.miuiVersionName})")
-            if (snapshot.oneUiVersion.isNotBlank()) add("OneUI(${snapshot.oneUiVersion})")
-        }
+        val detected =
+            buildList {
+                if (snapshot.miuiVersionName.isNotBlank()) add("MIUI/HyperOS(${snapshot.miuiVersionName})")
+                if (snapshot.oneUiVersion.isNotBlank()) add("OneUI(${snapshot.oneUiVersion})")
+            }
         return CompatibilityCheck(
             id = "foreign_rom",
             label = "Non-OEM / Stock ROM Check",
@@ -105,8 +107,9 @@ object CompatibilityEvaluator {
     }
 
     private fun evaluateAndroidVersionCheck(snapshot: DeviceBuildSnapshot): CompatibilityCheck {
-        val releaseOk = snapshot.versionRelease == REQUIRED_RELEASE ||
-            snapshot.versionRelease.startsWith("$REQUIRED_RELEASE.")
+        val releaseOk =
+            snapshot.versionRelease == REQUIRED_RELEASE ||
+                snapshot.versionRelease.startsWith("$REQUIRED_RELEASE.")
         val sdkOk = snapshot.sdkInt == REQUIRED_SDK
         return CompatibilityCheck(
             id = "android_16",
@@ -132,9 +135,10 @@ object CompatibilityEvaluator {
     }
 
     private fun evaluateRomTargetCheck(snapshot: DeviceBuildSnapshot): CompatibilityCheck {
-        val target = listOf(snapshot.crdroidDevice, snapshot.lineageDevice, snapshot.buildProduct)
-            .firstOrNull { it.isNotBlank() }
-            .orEmpty()
+        val target =
+            listOf(snapshot.crdroidDevice, snapshot.lineageDevice, snapshot.buildProduct)
+                .firstOrNull { it.isNotBlank() }
+                .orEmpty()
         val passed = target.equals(REQUIRED_ROM_TARGET, ignoreCase = true)
         return CompatibilityCheck(
             id = "rom_target",
@@ -180,7 +184,8 @@ object CompatibilityEvaluator {
             expected = "<= 4.5 GiB (4 GB LPDDR4X)",
             actual = String.format(java.util.Locale.US, "%.2f GiB", gib),
             passed = in4GbRange,
-            blocking = false, // Warn on 6 GB variant without crashing UI; tuning adjusts dynamically
+            // Warn on 6 GB variants without crashing UI; tuning adjusts dynamically.
+            blocking = false,
         )
     }
 }
