@@ -8,6 +8,10 @@ on:
     branches: [ main, android-16 ]
   workflow_dispatch:
 
+concurrency:
+  group: crdroid-memory-center-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
