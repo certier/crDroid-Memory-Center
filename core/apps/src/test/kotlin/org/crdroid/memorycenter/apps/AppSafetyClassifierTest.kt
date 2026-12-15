@@ -10,7 +10,8 @@ class AppSafetyClassifierTest {
         pkg: String,
         isSystem: Boolean = false,
         persistent: Boolean = false,
-    ) = InstalledPackagePlatformInfo(
+    ) =
+        InstalledPackagePlatformInfo(
         packageName = pkg,
         uid = 10200,
         label = pkg,
@@ -25,7 +26,8 @@ class AppSafetyClassifierTest {
         backgroundNetworkRestricted = false,
     )
 
-    private val signals = LiveProtectionSignals(
+    private val signals =
+        LiveProtectionSignals(
         foregroundPackage = "com.example.game",
         defaultLauncherPackage = "com.android.launcher3",
         activeInputMethodPackages = setOf("com.google.android.inputmethod.latin"),
@@ -39,7 +41,8 @@ class AppSafetyClassifierTest {
 
     @Test
     fun `protects critical components, foreground game, IME, VPN, and active media`() {
-        val critical = listOf(
+        val critical =
+            listOf(
             "com.android.systemui" to true,
             "com.example.game" to false,
             "com.android.launcher3" to true,
@@ -50,7 +53,8 @@ class AppSafetyClassifierTest {
             "org.crdroid.memorycenter" to true,
         )
         critical.forEach { (pkg, sys) ->
-            val (tier, reason) = AppSafetyClassifier.classify(
+            val (tier, reason) =
+                AppSafetyClassifier.classify(
                 samplePkg(pkg, isSystem = sys),
                 signals,
             )
@@ -61,13 +65,15 @@ class AppSafetyClassifierTest {
 
     @Test
     fun `marks GMS as essential service and regular user apps as eligible`() {
-        val (gmsTier, _) = AppSafetyClassifier.classify(
+        val (gmsTier, _) =
+            AppSafetyClassifier.classify(
             samplePkg("com.google.android.gms", isSystem = true),
             signals,
         )
         assertThat(gmsTier).isEqualTo(AppSafetyTier.ESSENTIAL_SERVICE)
 
-        val (userTier, reason) = AppSafetyClassifier.classify(
+        val (userTier, reason) =
+            AppSafetyClassifier.classify(
             samplePkg("com.instagram.android"),
             signals,
         )
