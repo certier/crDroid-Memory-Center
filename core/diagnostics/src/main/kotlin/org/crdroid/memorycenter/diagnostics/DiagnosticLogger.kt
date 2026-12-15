@@ -44,8 +44,8 @@ class DiagnosticLogger(
         Json {
             prettyPrint = true
             encodeDefaults = true
-    }
         }
+
     fun log(
         level: DiagnosticLevel,
         component: String,
@@ -62,8 +62,8 @@ class DiagnosticLogger(
                 action = action,
                 message = message,
                 metadata = metadata,
-        )
             )
+        synchronized(lock) {
             if (buffer.size >= maxEntries) {
                 buffer.removeFirst()
             }
@@ -115,8 +115,8 @@ class DiagnosticLogger(
                 generatedAtIso = Instant.now().toString(),
                 deviceSummary = deviceSummary,
                 events = _events.value,
-        )
             )
+        return json.encodeToString(payload)
     }
 }
 
