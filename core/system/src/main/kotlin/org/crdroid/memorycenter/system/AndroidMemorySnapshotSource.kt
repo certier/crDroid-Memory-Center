@@ -17,7 +17,7 @@ import java.io.File
 
 /**
  * Reads genuine kernel memory telemetry (`/proc/meminfo`, `/proc/pressure/memory`,
- * `/sys/block/zram0/*`, `/proc/swaps`, `/proc/vmstat`, `/proc/loadavg`) and ActivityManager PSS.
+ * `zRAM sysfs statistics`, `/proc/swaps`, `/proc/vmstat`, `/proc/loadavg`) and ActivityManager PSS.
  */
 class AndroidMemorySnapshotSource(
     private val context: Context,
