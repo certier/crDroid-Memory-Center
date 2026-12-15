@@ -63,3 +63,4 @@ data class ManagedAppEntry(
             safetyTier == AppSafetyTier.USER_ELIGIBLE &&
                 sleepState != SleepState.NEVER_SLEEPING &&
                 protectionReason == null
+}
