@@ -241,29 +241,29 @@ class SmartCleanerEngineTest {
             val engine = SmartCleanerEngine(source, bridge, store, DiagnosticLogger(), settleDelayMs = 0L)
 
             val inventory =
-                    listOf(
+                listOf(
                     appEntry(
-                        packageName = "com.example.heavy",
-                        label = "Heavy",
-                        ramPssKb = 90_000,
+                            packageName = "com.example.heavy",
+                            label = "Heavy",
+                            ramPssKb = 90_000,
                     ),
-                appEntry(
-                    packageName = "com.example.sticky",
-                    label = "Sticky",
-                    ramPssKb = 70_000,
-                ),
-                appEntry(
-                    packageName = "com.android.systemui",
-                    label = "SystemUI",
-                    ramPssKb = 150_000,
-                    safetyTier = AppSafetyTier.PROTECTED_CRITICAL,
-                    protectionReason = "Critical system process",
-                    isSystemApp = true,
-                    isPersistent = true,
-                    sleepState = SleepState.NEVER_SLEEPING,
-                    importanceBucket = ProcessImportanceBucket.SYSTEM_PERSISTENT,
-                ),
-            )
+                    appEntry(
+                        packageName = "com.example.sticky",
+                        label = "Sticky",
+                        ramPssKb = 70_000,
+                    ),
+                    appEntry(
+                        packageName = "com.android.systemui",
+                        label = "SystemUI",
+                        ramPssKb = 150_000,
+                        safetyTier = AppSafetyTier.PROTECTED_CRITICAL,
+                        protectionReason = "Critical system process",
+                        isSystemApp = true,
+                        isPersistent = true,
+                        sleepState = SleepState.NEVER_SLEEPING,
+                        importanceBucket = ProcessImportanceBucket.SYSTEM_PERSISTENT,
+                    ),
+                )
 
             val result = engine.cleanMemory(inventory, supported, CleanupMode.SMART)
 
