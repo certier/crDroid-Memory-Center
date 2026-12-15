@@ -21,7 +21,7 @@ class CompatibilityEvaluatorTest {
             boardPlatform = "bengal",
             totalRamBytes = 3_900_000_000L,
             hardwareSku = "lime",
-    )
+        )
 
     @Test
     fun `accepts genuine Redmi 9T lime on crDroid 12_14 Android 16`() {
