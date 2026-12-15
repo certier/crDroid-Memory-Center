@@ -140,9 +140,9 @@ class SmartCleanerEngine(
             message = "Mode=$mode targets=${outcomes.size} gained=${gainBytes / 1024}KB",
             metadata =
                 mapOf(
-                "pressureBefore" to before.pressureLevel.name,
-                "pressureAfter" to after.pressureLevel.name,
-            ),
+                    "pressureBefore" to before.pressureLevel.name,
+                    "pressureAfter" to after.pressureLevel.name,
+                ),
         )
 
         return result
