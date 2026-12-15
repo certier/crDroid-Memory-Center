@@ -43,24 +43,24 @@ class SmartCleanerEngineTest {
             timestampEpochMs = 1_000L,
             memInfo =
                 MemInfo(
-                totalBytes,
-                100L,
-                availBytes,
-                20L,
-                400L,
-                10L,
-                200L,
-                100L,
-                100L,
-                20L,
-                30L,
-                40L,
-                1200L,
-                200L,
-                200L,
-                0L,
-                0L,
-            ),
+                    totalBytes,
+                    100L,
+                    availBytes,
+                    20L,
+                    400L,
+                    10L,
+                    200L,
+                    100L,
+                    100L,
+                    20L,
+                    30L,
+                    40L,
+                    1200L,
+                    200L,
+                    200L,
+                    0L,
+                    0L,
+                ),
             psi = PsiMemoryStats.EMPTY,
             zram = ZramStats.DISABLED,
             cpuLoadAvg1m = 0.5f,
@@ -185,11 +185,9 @@ class SmartCleanerEngineTest {
                             0,
                         )
 
-                    override fun queryInstalledPackages(lookbackDays: Int) =
-                        emptyList<InstalledPackagePlatformInfo>()
+                    override fun queryInstalledPackages(lookbackDays: Int) = emptyList<InstalledPackagePlatformInfo>()
 
-                    override fun queryRecentlyResumedPackages(sinceEpochMs: Long) =
-                        emptySet<String>()
+                    override fun queryRecentlyResumedPackages(sinceEpochMs: Long) = emptySet<String>()
 
                     override fun setStandbyBucket(
                         packageName: String,
@@ -207,15 +205,12 @@ class SmartCleanerEngineTest {
                         restricted: Boolean,
                     ) = PlatformActionResult.Success(Unit)
 
-                    override fun killBackgroundProcesses(
-                        packageName: String,
-                    ): PlatformActionResult<Unit> {
+                    override fun killBackgroundProcesses(packageName: String): PlatformActionResult<Unit> {
                         killed.add(packageName)
                         return PlatformActionResult.Success(Unit)
                     }
 
-                    override fun forceStopPackage(packageName: String) =
-                        PlatformActionResult.Success(Unit)
+                    override fun forceStopPackage(packageName: String) = PlatformActionResult.Success(Unit)
 
                     override fun getDeviceConfig(
                         namespace: String,
@@ -246,12 +241,12 @@ class SmartCleanerEngineTest {
             val engine = SmartCleanerEngine(source, bridge, store, DiagnosticLogger(), settleDelayMs = 0L)
 
             val inventory =
-                listOf(
-                appEntry(
-                    packageName = "com.example.heavy",
-                    label = "Heavy",
-                    ramPssKb = 90_000,
-                ),
+                    listOf(
+                    appEntry(
+                        packageName = "com.example.heavy",
+                        label = "Heavy",
+                        ramPssKb = 90_000,
+                    ),
                 appEntry(
                     packageName = "com.example.sticky",
                     label = "Sticky",
