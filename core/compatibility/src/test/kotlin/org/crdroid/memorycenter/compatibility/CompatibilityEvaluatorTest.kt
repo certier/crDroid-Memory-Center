@@ -6,22 +6,22 @@ import org.junit.Test
 class CompatibilityEvaluatorTest {
     private fun validRedmi9tSnapshot() =
         DeviceBuildSnapshot(
-        productDevice = "lime",
-        vendorDevice = "lime",
-        buildProduct = "chime",
-        crdroidDevice = "chime",
-        lineageDevice = "chime",
-        buildFingerprint = "Redmi/lime_global/lime:12/RKQ1.211130.001/V14.0.5.0.SJQMIXM:user/release-keys",
-        versionRelease = "16",
-        sdkInt = 36,
-        versionIncremental = "eng.jomadeto.20261206",
-        securityPatch = "2026-11-01",
-        crdroidBuildVersion = "12.14",
-        crdroidVersion = "16.0",
-        boardPlatform = "bengal",
-        totalRamBytes = 3_900_000_000L,
-        hardwareSku = "lime",
-    )
+            productDevice = "lime",
+            vendorDevice = "lime",
+            buildProduct = "chime",
+            crdroidDevice = "chime",
+            lineageDevice = "chime",
+            buildFingerprint = "Redmi/lime_global/lime:12/RKQ1.211130.001/V14.0.5.0.SJQMIXM:user/release-keys",
+            versionRelease = "16",
+            sdkInt = 36,
+            versionIncremental = "eng.jomadeto.20261206",
+            securityPatch = "2026-11-01",
+            crdroidBuildVersion = "12.14",
+            crdroidVersion = "16.0",
+            boardPlatform = "bengal",
+            totalRamBytes = 3_900_000_000L,
+            hardwareSku = "lime",
+            )
 
     @Test
     fun `accepts genuine Redmi 9T lime on crDroid 12_14 Android 16`() {
