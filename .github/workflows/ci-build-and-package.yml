@@ -3,6 +3,7 @@ name: Build, Test, Patch-Check, and Package crDroid Memory Center
 on:
   push:
     branches: [ main, android-16 ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main, android-16 ]
   workflow_dispatch:
@@ -109,3 +110,41 @@ jobs:
           git -C /tmp/upstream/vendor_crdroid apply --check "$GITHUB_WORKSPACE/system-integration/patches/vendor_crdroid/0001-vendor_crdroid-Include-MemoryCenter.patch"
 
           echo "All crDroid 16.0 integration patches verified cleanly!"
+
+  publish-release:
+    name: Publish verified GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - build-and-test
+      - verify-crdroid-patches
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: crdroid-memory-center-artifacts
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: crDroid Memory Center ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            CI verified this release after ktlint, unit tests, Android lint, APK packaging, and crDroid 16.0 integration-patch checks passed.
+
+            Assets:
+            - **MemoryCenter-debug.apk** — debug-signed development build for testing.
+            - **MemoryCenter-release-unsigned.apk** — unsigned release variant; it must be platform-signed when built into crDroid.
+            - **crDroid-Memory-Center-12.14-chime-integration.zip** — system integration files, policies, patches, and recovery rollback script.
+            - **SHA256SUMS.txt** — checksums for the packaged binaries.
+          files: |
+            release-assets/MemoryCenter-debug.apk
+            release-assets/MemoryCenter-release-unsigned.apk
+            release-assets/crDroid-Memory-Center-12.14-chime-integration.zip
+            release-assets/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
