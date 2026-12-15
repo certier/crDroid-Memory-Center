@@ -59,18 +59,18 @@ class SmartCleanerEngine(
 
         val candidates =
             inventory.filter { app ->
-            if (!app.isBackgroundRunning) return@filter false
-            if (userApprovedPackages != null && app.packageName !in userApprovedPackages) return@filter false
-            if (!app.canAutoClean) return@filter false
-            if (app.packageName in prefs.excludedPackages) return@filter false
+                if (!app.isBackgroundRunning) return@filter false
+                if (userApprovedPackages != null && app.packageName !in userApprovedPackages) return@filter false
+                if (!app.canAutoClean) return@filter false
+                if (app.packageName in prefs.excludedPackages) return@filter false
 
-            val respawnStrikes = prefs.restartSuppressionCounts[app.packageName] ?: 0
-            if (respawnStrikes >= MAX_RESPAWN_STRIKES && mode != CleanupMode.AGGRESSIVE) {
-                skippedRespawn.add(app.packageName)
-                return@filter false
+                val respawnStrikes = prefs.restartSuppressionCounts[app.packageName] ?: 0
+                if (respawnStrikes >= MAX_RESPAWN_STRIKES && mode != CleanupMode.AGGRESSIVE) {
+                    skippedRespawn.add(app.packageName)
+                    return@filter false
+                }
+                true
             }
-            true
-        }
 
         val outcomes = mutableListOf<AppCleanupOutcome>()
         candidates.forEach { app ->
@@ -98,32 +98,33 @@ class SmartCleanerEngine(
             }
         }
 
-        val gainBytes = (after.memInfo.memAvailableBytes - before.memInfo.memAvailableBytes).coerceAtLeast(0L)
+        val gainBytes =
+            (after.memInfo.memAvailableBytes - before.memInfo.memAvailableBytes).coerceAtLeast(0L)
         val explanation =
             buildExplanation(
-            beforeAvail = before.memInfo.memAvailableBytes,
-            afterAvail = after.memInfo.memAvailableBytes,
-            gainBytes = gainBytes,
-            outcomes = outcomes,
-            skippedRespawn = skippedRespawn,
-            pressure = before.pressureLevel,
-        )
+                beforeAvail = before.memInfo.memAvailableBytes,
+                afterAvail = after.memInfo.memAvailableBytes,
+                gainBytes = gainBytes,
+                outcomes = outcomes,
+                skippedRespawn = skippedRespawn,
+                pressure = before.pressureLevel,
+            )
 
         val result =
             CleanupResult(
-            timestampEpochMs = now,
-            mode = mode,
-            executed = true,
-            beforeAvailableBytes = before.memInfo.memAvailableBytes,
-            afterAvailableBytes = after.memInfo.memAvailableBytes,
-            beforeUsedBytes = before.memInfo.usedBytes,
-            afterUsedBytes = after.memInfo.usedBytes,
-            beforePressure = before.pressureLevel,
-            afterPressure = after.pressureLevel,
-            targetedApps = outcomes,
-            skippedAutoRestartApps = skippedRespawn,
-            explanation = explanation,
-        )
+                timestampEpochMs = now,
+                mode = mode,
+                executed = true,
+                beforeAvailableBytes = before.memInfo.memAvailableBytes,
+                afterAvailableBytes = after.memInfo.memAvailableBytes,
+                beforeUsedBytes = before.memInfo.usedBytes,
+                afterUsedBytes = after.memInfo.usedBytes,
+                beforePressure = before.pressureLevel,
+                afterPressure = after.pressureLevel,
+                targetedApps = outcomes,
+                skippedAutoRestartApps = skippedRespawn,
+                explanation = explanation,
+            )
 
         val nextHistory = (listOf(result) + prefs.history).take(MAX_HISTORY_ENTRIES)
         stateStore.save(
@@ -137,7 +138,10 @@ class SmartCleanerEngine(
             component = "MemoryEngine",
             action = "cleanMemory",
             message = "Mode=$mode targets=${outcomes.size} gained=${gainBytes / 1024}KB",
-            metadata = mapOf("pressureBefore" to before.pressureLevel.name, "pressureAfter" to after.pressureLevel.name),
+            metadata = mapOf(
+                "pressureBefore" to before.pressureLevel.name,
+                "pressureAfter" to after.pressureLevel.name,
+            ),
         )
 
         return result
@@ -155,7 +159,9 @@ class SmartCleanerEngine(
         if (nowEpochMs - prefs.lastAutoCleanEpochMs < cooldownMs) return null
 
         val snap = snapshotSource.captureSnapshot(includeProcesses = false)
-        if (snap.pressureLevel != MemoryPressureLevel.HIGH && snap.pressureLevel != MemoryPressureLevel.CRITICAL) {
+        if (snap.pressureLevel != MemoryPressureLevel.HIGH &&
+            snap.pressureLevel != MemoryPressureLevel.CRITICAL
+        ) {
             return null
         }
 
@@ -171,7 +177,10 @@ class SmartCleanerEngine(
     ): AppCleanupOutcome {
         return when (mode) {
             CleanupMode.GENTLE -> {
-                val res = bridge.setStandbyBucket(app.packageName, UsageStatsManager.STANDBY_BUCKET_RARE)
+                val res = bridge.setStandbyBucket(
+                    app.packageName,
+                    UsageStatsManager.STANDBY_BUCKET_RARE,
+                )
                 val bgKill = bridge.killBackgroundProcesses(app.packageName)
                 val ok = bgKill is PlatformActionResult.Success || res is PlatformActionResult.Success
                 AppCleanupOutcome(
@@ -183,9 +192,13 @@ class SmartCleanerEngine(
                     note = (bgKill as? PlatformActionResult.PermissionDenied)?.missingPermission,
                 )
             }
+
             CleanupMode.SMART -> {
                 if (app.sleepState == SleepState.DEEP_SLEEPING) {
-                    bridge.setStandbyBucket(app.packageName, UsageStatsManager.STANDBY_BUCKET_RESTRICTED)
+                    bridge.setStandbyBucket(
+                        app.packageName,
+                        UsageStatsManager.STANDBY_BUCKET_RESTRICTED,
+                    )
                 }
                 val bgKill = bridge.killBackgroundProcesses(app.packageName)
                 AppCleanupOutcome(
@@ -197,6 +210,7 @@ class SmartCleanerEngine(
                     note = (bgKill as? PlatformActionResult.PermissionDenied)?.missingPermission,
                 )
             }
+
             CleanupMode.AGGRESSIVE -> {
                 if (app.safetyTier != AppSafetyTier.USER_ELIGIBLE) {
                     val bgKill = bridge.killBackgroundProcesses(app.packageName)
@@ -217,9 +231,19 @@ class SmartCleanerEngine(
                     packageName = app.packageName,
                     label = app.label,
                     priorPssKb = app.ramPssKb,
-                    actionTaken = if (usedForce) "forceStopPackage (manual aggressive)" else "killBackgroundProcesses fallback",
+                    actionTaken =
+                        if (usedForce) {
+                            "forceStopPackage (manual aggressive)"
+                        } else {
+                            "killBackgroundProcesses fallback"
+                        },
                     stopped = usedForce,
-                    note = if (!usedForce) "FORCE_STOP_PACKAGES unavailable; fell back to background process trim" else null,
+                    note =
+                        if (!usedForce) {
+                            "FORCE_STOP_PACKAGES unavailable; fell back to background process trim"
+                        } else {
+                            null
+                        },
                 )
             }
         }
@@ -240,13 +264,14 @@ class SmartCleanerEngine(
             return "Memory pressure is $pressure ($beforeMb MB available). " +
                 "No eligible background apps needed stopping; active services and filesystem caches were preserved."
         }
+
         val stoppedCount = outcomes.count { it.stopped }
         val respawnNote =
             if (skippedRespawn.isNotEmpty()) {
-            " Skipped ${skippedRespawn.size} auto-restarting app(s) to avoid futile restart churn."
-        } else {
-            ""
-        }
+                " Skipped ${skippedRespawn.size} auto-restarting app(s) to avoid futile restart churn."
+            } else {
+                ""
+            }
         return "Processed $stoppedCount/${outcomes.size} eligible background app(s). " +
             "Measured MemAvailable changed from $beforeMb MB to $afterMb MB " +
             "(+$gainMb MB reclaimed; shared pages and kernel page cache remain intact).$respawnNote"
